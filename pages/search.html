@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="영화와 드라마를 제목으로 찾아보세요.">
+    <meta name="theme-color" content="#141414">
+    <title>작품 검색 | RecoMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/footer.css">
+    <link rel="stylesheet" href="../css/toast.css">
+    <link rel="stylesheet" href="../css/home-page.css">
+    <link rel="stylesheet" href="../css/trending.css">
+    <link rel="stylesheet" href="../css/search.css">
+</head>
+<body>
+    <a class="sr-only" href="#main">본문 바로가기</a>
+    <div id="navbar-container"></div>
+
+    <!-- 포스터 카드·빈 상태 등은 요즘 대세와 같은 규칙(home-page.css, trending.css)을 함께 사용 -->
+    <main id="main" class="home-page trending-page search-page">
+        <div class="container">
+            <div class="section-head" style="margin-bottom:20px">
+                <div>
+                    <h1>작품 검색</h1>
+                    <p class="muted" style="margin:6px 0 0">영화와 드라마를 제목으로 찾아보세요.</p>
+                </div>
+            </div>
+
+            <form class="card tight search-form" id="search-form" role="search">
+                <label class="sr-only" for="q">검색어</label>
+                <input class="input" id="q" name="q" type="search" maxlength="50" autocomplete="off"
+                       placeholder="제목을 입력하세요 (예: 매트릭스)" required>
+                <button class="btn btn-primary" type="submit">검색</button>
+            </form>
+
+            <div class="row result-bar">
+                <span class="muted" id="result-count"></span>
+            </div>
+
+            <div id="search-body" aria-busy="false"></div>
+            <p class="sr-only" id="search-status" role="status"></p>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script type="module">
+        import "../js/navbar.js";
+        import "../js/auth-ui.js";
+        import "../js/footer.js";
+    </script>
+    <script type="module" src="../js/search.js"></script>
+</body>
+</html>

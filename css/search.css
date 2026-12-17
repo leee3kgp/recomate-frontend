@@ -1,0 +1,13 @@
+/* =========================================
+   RecoMate - 작품 검색 (search.html)
+   - 포스터 카드·결과 없음 등은 home-page.css, trending.css 를 함께 사용
+   - 여기에는 검색창 규칙만 둠
+========================================= */
+
+.search-page .search-form { display: flex; gap: 10px; align-items: center; }
+.search-page .search-form .input { flex: 1; height: 44px; }
+.search-page .search-form .btn { height: 44px; flex: none; }
+
+@media (max-width: 560px) {
+  .search-page .search-form .btn { padding-inline: 16px; }
+}

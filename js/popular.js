@@ -95,7 +95,7 @@ const yearOf = (raw) => {
     return parsed > 0 ? parsed : null;
 };
 
-function normalizeItem(raw) {
+export function normalizeItem(raw) {
     const rawType = String(raw.mediaType ?? raw.media_type ?? raw.type ?? raw.contentType ?? "").toLowerCase();
     const mediaType = rawType === "tv" || rawType === "movie"
         ? rawType

@@ -4,8 +4,8 @@
 // - 회원   : POST /api/sessions 로 세션 생성 → result.html?sessionId=…
 // - 비회원 : 서버에 아무것도 보내지 않고 요청을 이 탭에 저장 → result.html?guest=1
 //            (result.js 가 POST /api/guest/recommendations 호출)
-// - 서버 요청 본문은 { participantCount, participants:[{ index, genres }] } (API 명세)
-//   이름·OTT·"이미 본 작품 빼기"는 화면용 값이라 보내지 않음
+// - 서버 요청 본문은 { participantCount, participants:[{ index, name?, genres, likeMediaTypes?, dislikeMediaTypes? }], otts? }
+//   "이미 본 작품 빼기"는 1단계에서 마이 페이지 설정으로 저장되므로 보내지 않음
 // =====================================
 
 import { isLoggedIn, apiFetch, ApiError } from "./api.js";
@@ -23,7 +23,8 @@ import {
     patchFlow,
     getParticipants,
     createParticipants,
-    saveResultNames
+    saveResultNames,
+    OTT_CODES
 } from "./flow-state.js";
 
 // 콘텐츠 종류. code 는 추천 결과의 mediaType 값("movie" | "tv")과 같음
@@ -32,10 +33,9 @@ const KINDS = [
     { code: "tv", name: "드라마" }
 ];
 
-// 콘텐츠 종류 선호(보고 싶은 / 별로인)를 요청에 포함할지 여부
-// 현재 API 명세에는 참여자별 index, genres 만 있어 false (모르는 필드를 서버가 거부하면 세션 생성이 실패할 수 있음)
-// TODO: 백엔드에 필드가 추가되면 true 로 바꾸고 아래 필드명을 명세에 맞게 수정
-const SEND_MEDIA_PREFERENCE = false;
+// 콘텐츠 종류 선호(보고 싶은 / 안 끌리는)를 요청에 포함 (API 명세: likeMediaTypes, dislikeMediaTypes)
+// 서버는 모두가 안 끌린다고 고른 종류는 빼고, 선호에 따라 작품 점수를 -5~+5점 보정
+const SEND_MEDIA_PREFERENCE = true;
 const PAYLOAD_LIKE_FIELD = "likeMediaTypes";
 const PAYLOAD_DISLIKE_FIELD = "dislikeMediaTypes";
 
@@ -277,11 +277,15 @@ $("#done").addEventListener("click", () => {
 // 이름을 적지 않아 "참여자 N"으로 채워진 참여자는 이름 없음으로 봄
 const customName = (p) => (p.name === `참여자 ${p.index}` ? "" : p.name.trim());
 
-// API 명세: { participantCount, participants: [{ index, name?, genres }] }
+// API 명세: { participantCount, participants: [{ index, name?, genres, likeMediaTypes?, dislikeMediaTypes? }], otts? }
 // name 은 선택(트림 후 1~10자). 회원 세션 API 에만 보냄 (비회원 추천 API 명세에는 없음)
+// otts 는 1단계에서 고른 구독 OTT 코드. 고르지 않았으면 보내지 않음 (OTT 조건 없이 추천)
 function buildRequest() {
+    const otts = (getFlow().ott || []).map((name) => OTT_CODES[name]).filter(Boolean);
+
     return {
         participantCount: P.length,
+        ...(otts.length && { otts }),
         participants: P.map(({ index, name, genres: picked, want, avoid }) => ({
             index,
             ...(member && customName({ index, name }) && { name: customName({ index, name }) }),
