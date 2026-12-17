@@ -7,13 +7,14 @@
 
 import { isLoggedIn } from "./api.js";
 import { RMFlow } from "./rm-flow.js";
-import { getUserProfile } from "./user-api.js";
+import { getUserProfile, getMySettings, updateMySettings } from "./user-api.js";
 import {
     MIN_PARTICIPANTS,
     MAX_PARTICIPANTS,
     isValidCount,
     limitName,
     NAME_MAX_LENGTH,
+    OTT_CODES,
     getFlow,
     patchFlow,
     createParticipants
@@ -22,8 +23,8 @@ import {
 // 시안의 참여자 색 (css/flow-stage.css 의 --p1 ~ --p6)
 const P_COLORS = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)", "var(--p5)", "var(--p6)"];
 
-// 구독 OTT 선택지 (시안). TODO: 추천 API 에 OTT 조건이 생기면 요청에 포함
-const OTT_LIST = ["넷플릭스", "티빙", "쿠팡플레이", "디즈니+", "웨이브", "왓챠", "라프텔"];
+// 구독 OTT 선택지. 고르면 그 OTT에서 볼 수 있는 작품만 추천 (select.js 가 otts 로 보냄)
+const OTT_LIST = Object.keys(OTT_CODES);
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -208,11 +209,45 @@ $("#ott").addEventListener("click", (e) => {
     ott = on ? [...ott, name] : ott.filter((o) => o !== name);
 });
 
-// "이미 본 작품 빼기"는 회원 전용. TODO: 서버가 시청 이력을 반영하면 요청에 포함
+// "이미 본 작품 빼기"는 회원 전용
+// 서버는 추천을 만들 때 마이 페이지 설정(excludeWatched)을 보므로, 이 스위치는 그 설정을 읽고 바꿈
+let settingSave = Promise.resolve();
+
 if (member) {
-    $("#exclude-watched").checked = saved.excludeWatched !== false;
-    $("#watched-hint").textContent = "이미 본 작품으로 표시한 작품은 빼고 추천해요.";
+    const input = $("#exclude-watched");
+    const hint = $("#watched-hint");
+    const paintHint = () => {
+        hint.textContent = input.checked
+            ? "이미 본 작품으로 표시한 작품은 빼고 추천해요. 마이 페이지 설정에도 함께 저장돼요."
+            : "이미 본 작품도 함께 추천해요. 마이 페이지 설정에도 함께 저장돼요.";
+    };
+
     $("#login-hint").textContent = "결과는 추천 기록에 자동으로 저장돼요.";
+
+    // 서버 설정을 읽기 전에는 바꾸지 않음 (읽지 못하면 서버 기본값인 켜짐으로 표시)
+    input.disabled = true;
+    hint.textContent = "설정을 불러오는 중이에요.";
+
+    getMySettings()
+        .then((settings) => { input.checked = settings?.excludeWatched !== false; })
+        .catch(() => { input.checked = true; })
+        .finally(() => {
+            input.disabled = false;
+            paintHint();
+        });
+
+    input.addEventListener("change", () => {
+        const next = input.checked;
+
+        input.disabled = true;
+        settingSave = updateMySettings(next)
+            .then(paintHint)
+            .catch(() => {
+                input.checked = !next;
+                hint.textContent = "설정을 바꾸지 못했어요. 잠시 후 다시 시도해주세요.";
+            })
+            .finally(() => { input.disabled = false; });
+    });
 } else {
     // 비회원: 스위치는 숨기고 로그인 안내만 보여줌
     const input = $("#exclude-watched");
@@ -227,8 +262,11 @@ if (member) {
 
 // ---------- 2단계로 넘기기 ----------
 
-$("#next").addEventListener("click", () => {
+$("#next").addEventListener("click", async () => {
     if (RMFlow.busy) return;
+
+    // 스위치를 막 바꿨다면 서버 설정 저장이 끝난 뒤 넘어감 (추천은 저장된 설정을 따름)
+    await settingSave;
 
     const trimmed = names.slice(0, count);
 

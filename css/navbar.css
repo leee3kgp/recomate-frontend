@@ -198,8 +198,8 @@
     height: 20px;
 }
 
-.site-header .nav-search-disabled {
-    cursor: default;
+.site-header .nav-search[aria-current="page"] {
+    color: var(--text);
 }
 
 /* ---------- 원형 프로필 ---------- */
@@ -544,9 +544,9 @@ html[data-auth="in"] .site-header .nav-guest-actions {
     outline-offset: 2px;
 }
 
-/* 아주 좁은 화면: 버튼 두 개가 들어가도록 준비 중인 검색 아이콘 숨김 */
+/* 아주 좁은 화면: 버튼 두 개가 들어가도록 검색 아이콘 숨김 (검색은 햄버거 메뉴에서) */
 @media (max-width: 420px) {
-    .site-header .nav-search-disabled {
+    .site-header .nav-search {
         display: none;
     }
 }

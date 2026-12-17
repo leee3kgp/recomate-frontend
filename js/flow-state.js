@@ -8,7 +8,8 @@
 //     participants: [{ index, name, genres[], want[], avoid[] }],   ← select.html (2단계)
 //     prefilled                                    ← 프로필 선호 장르를 미리 골라뒀는지
 //   }
-// 서버로 보내는 값(index, genres)과 화면용 값(name, want, avoid, ott …)을 구분해 둠
+// 서버로 보내는 값: participants(index, name, genres, want→likeMediaTypes, avoid→dislikeMediaTypes), ott→otts
+// excludeWatched 는 서버의 마이 페이지 설정과 같은 값 (1단계 스위치가 설정을 바꿈)
 // =====================================
 
 const FLOW_KEY = "recomate:flow";
@@ -16,6 +17,17 @@ const FLOW_KEY = "recomate:flow";
 export const MIN_PARTICIPANTS = 2;
 export const MAX_PARTICIPANTS = 6;
 export const NAME_MAX_LENGTH = 10;
+
+// 구독 OTT: 화면 이름 → 추천 API 코드 (POST /api/sessions, /api/guest/recommendations 의 otts)
+export const OTT_CODES = {
+    "넷플릭스": "NETFLIX",
+    "티빙": "TVING",
+    "쿠팡플레이": "COUPANG_PLAY",
+    "디즈니+": "DISNEY_PLUS",
+    "웨이브": "WAVVE",
+    "왓챠": "WATCHA",
+    "라프텔": "LAFTEL"
+};
 
 export function isValidCount(value) {
     return Number.isInteger(value)

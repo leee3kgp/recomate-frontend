@@ -19,6 +19,7 @@ const navbarContainer =
 const isHome = currentPage === "index.html";
 const isStart = ["start.html", "select.html"].includes(currentPage);
 const isTrending = currentPage === "trending.html";
+const isSearch = currentPage === "search.html";
 
 // 인증 관련 페이지에서는 로그인·회원가입 버튼 제거
 const isAuthPage = [
@@ -101,12 +102,14 @@ if (navbarContainer) {
 
                     <div class="header-actions">
 
-                        <span class="icon-btn nav-search-disabled"
-                              role="img"
-                              aria-label="검색 기능 준비 중"
-                              title="검색 기능 준비 중입니다">
+                        <!-- 작품 검색 (로그인 전용: 비회원은 검색 화면에서 로그인으로 이동) -->
+                        <a class="icon-btn nav-search"
+                           href="search.html"
+                           aria-label="작품 검색"
+                           title="작품 검색"
+                           ${isSearch ? 'aria-current="page"' : ""}>
                             ${searchIcon}
-                        </span>
+                        </a>
 
                         ${!isAuthPage ? `
                             <!-- 비로그인: 로그인 + 회원가입 -->
@@ -184,6 +187,12 @@ if (navbarContainer) {
                     <a href="start.html"
                        ${isStart ? 'aria-current="page"' : ""}>
                         같이 볼 작품 찾기
+                    </a>
+
+                    <a class="auth-in-only-link"
+                       href="search.html"
+                       ${isSearch ? 'aria-current="page"' : ""}>
+                        작품 검색
                     </a>
                     <!-- 계정 메뉴는 오른쪽 위에만 표시 -->
                 </div>

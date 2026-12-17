@@ -421,8 +421,6 @@ async function initResultPage() {
         8000
     );
 
-    const comingSoon = (name) => flash(`‘${name}’ 기능은 준비 중이에요.`);
-
     // 작품 상세는 로그인 전용
     // 비회원은 모달 없이 로그인 페이지로 이동, 회원은 상세 페이지로 이동
     const openDetail = (target) => {
@@ -947,10 +945,37 @@ async function initResultPage() {
         window.location.href = "select.html";
     };
 
-    // 공유하기: 결과 주소는 본인만 열 수 있어서(회원 세션) / 저장되지 않아서(비회원) 공유할 수 없음
-    // TODO : 공유 기능이 생기면 여기서 처리
-    const shareResult = () => {
-        comingSoon("공유하기");
+    // 공유하기: 결과 주소는 본인만 열 수 있어서(회원 세션) / 저장되지 않아서(비회원) 링크 대신
+    // TOP 3 목록과 서비스 주소를 공유. 휴대폰 등 공유 시트가 있으면 열고, 없으면 클립보드에 복사
+    const shareResult = async () => {
+        const items = data?.recommendations || [];
+
+        if (!items.length) {
+            flash("공유할 추천 결과가 없어요.");
+            return;
+        }
+
+        const url = `${window.location.origin}/`;
+        const text = [
+            "RecoMate가 고른 우리 TOP 3",
+            ...items.map((item, i) => `${i + 1}. ${item.title || "제목 없음"}${item.releaseYear ? ` (${item.releaseYear})` : ""}`)
+        ].join("\n");
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: "RecoMate 추천 결과", text, url });
+                return;
+            } catch (error) {
+                if (error?.name === "AbortError") return; // 사용자가 공유 시트를 닫음
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(`${text}\n${url}`);
+            flash("추천 결과를 복사했어요. 같이 볼 사람에게 붙여넣어 보내보세요.");
+        } catch {
+            flash("공유하지 못했어요. 잠시 후 다시 시도해주세요.");
+        }
     };
 
     const renderMessage = (text) => {
